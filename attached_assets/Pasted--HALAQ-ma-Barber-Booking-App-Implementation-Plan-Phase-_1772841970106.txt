@@ -1,0 +1,299 @@
+# HALAQ.ma — Barber Booking App Implementation Plan
+
+> **Phase 1 Production Build** · Expo SDK 55 · Supabase · TypeScript Strict
+
+---
+
+## 🏗️ Delivery Sequence (Phase 1)
+
+### Step 1: Bootstrap Repo & App Skeleton
+- [x] Initialize Expo SDK 55 project with TypeScript strict
+- [ ] Configure ESLint, Prettier
+- [ ] Set up Expo Router file-based routing with route groups: `(auth)`, `(client)`, `(barber)`
+- [ ] Configure environment variables (dev/staging/prod Supabase keys)
+- [ ] Install core dependencies (see below)
+- [ ] Set up design system: theme provider (light/dark), color tokens, typography scale, spacing
+- [ ] Set up i18n with i18next + expo-localization (en/fr/ar + RTL)
+- [ ] Create reusable UI component library (Button, Input, Card, Avatar, Badge, Modal, BottomSheet, TabBar, Header)
+
+### Step 2: Auth & Role Bootstrap
+- [ ] Supabase Auth integration (email/password + Google OAuth)
+- [ ] Onboarding carousel screens (3 slides)
+- [ ] Role selection screen (client vs barber)
+- [ ] Sign Up screen with form validation (React Hook Form + Zod)
+- [ ] Sign In screen
+- [ ] Auth state persistence & session restoration
+- [ ] Post-auth routing (redirect to correct role area)
+
+### Step 3: Database Schema + RLS + Storage
+- [ ] Create all Supabase tables (profiles, countries, barber_profiles, barber_services, weekly_availability, time_blocks, bookings, favorites, notifications, documents, device_tokens, audit_log)
+- [ ] Define and apply RLS policies
+- [ ] Create storage buckets (avatars, barber-documents, portfolio-media, service-media)
+- [ ] Write seed data (Morocco country, sample services)
+- [ ] Create Edge Functions stubs
+
+### Step 4: Client Discovery & Booking
+- [ ] Client Home screen (search bar, location, nearby barbers, categories)
+- [ ] Barber profile view (about, services, portfolio, reviews)
+- [ ] Search/filter barbers (by service, rating, distance)
+- [ ] Favorites (add/remove, favorites list)
+- [ ] Booking creation flow (select service → pick date/time → confirm)
+- [ ] Booking management (upcoming/past tabs, cancel, reschedule)
+- [ ] Booking detail screen
+
+### Step 5: Barber Dashboard & Profile
+- [ ] Barber dashboard (today's bookings, stats cards, online toggle)
+- [ ] Barber drawer menu
+- [ ] Barber profile management (bio, avatar, location)
+- [ ] Services CRUD (add/edit/delete services with duration & price)
+- [ ] Portfolio management (upload photos)
+- [ ] Document upload & status tracking
+- [ ] Zone/coverage area management
+
+### Step 6: Availability & Time Blocks
+- [ ] Weekly availability editor (per-day start/end toggles)
+- [ ] Time blocks modal (block specific date/time ranges)
+- [ ] Conflict detection (prevent double-booking)
+- [ ] Edge function: `set-weekly-availability`, `create-time-block`
+
+### Step 7: Notifications Pipeline
+- [ ] expo-notifications setup (FCM + APNs token registration)
+- [ ] Device token storage in Supabase
+- [ ] In-app notification feed screen
+- [ ] Push notification triggers (booking created/confirmed/canceled)
+- [ ] Mark notifications read
+- [ ] Edge function: `mark-notifications-read`
+
+### Step 8: Settings, Support & Navigation Polish
+- [ ] Settings screen (language picker, theme toggle, logout)
+- [ ] Help/Support screen (contact form + WhatsApp link)
+- [ ] Client bottom tab navigation
+- [ ] Barber bottom tab navigation  
+- [ ] Side drawer for both roles
+- [ ] Empty states for all lists
+- [ ] Loading skeletons
+- [ ] Error boundaries
+
+### Step 9: Testing & QA
+- [ ] Unit tests (Jest): booking state machine, pricing, availability overlap, i18n utils
+- [ ] Integration tests: auth flows, booking CRUD, document upload
+- [ ] RLS security tests (negative cases)
+- [ ] Visual QA: light/dark, RTL Arabic, Android + iOS form factors
+- [ ] Staging deployment with real Supabase
+
+### Step 10: Ship Phase 1
+- [ ] EAS Build configuration
+- [ ] App store assets (icon, splash, screenshots)
+- [ ] Final staging validation
+- [ ] Production deploy
+
+---
+
+## 📦 Core Dependencies
+
+| Package | Purpose |
+|---------|---------|
+| `expo` ~55 | Framework |
+| `expo-router` | File-based navigation |
+| `@supabase/supabase-js` | Backend client |
+| `@tanstack/react-query` | Server state |
+| `zustand` | Client state |
+| `react-hook-form` | Forms |
+| `zod` | Validation |
+| `i18next`, `react-i18next`, `expo-localization` | i18n |
+| `expo-notifications` | Push |
+| `react-native-maps` | Maps |
+| `@sentry/react-native` | Error tracking |
+| `expo-image-picker` | Media upload |
+| `expo-secure-store` | Token storage |
+| `react-native-reanimated` | Animations |
+| `react-native-gesture-handler` | Gestures |
+| `@gorhom/bottom-sheet` | Bottom sheets |
+| `date-fns` | Date utilities |
+| `lucide-react-native` | Icons |
+
+---
+
+## 🎨 Design System Tokens
+
+### Colors (Light)
+- Primary: `#1A1A2E` (deep navy)
+- Accent: `#E94560` (vibrant coral-red)
+- Background: `#FAFAFA`
+- Surface: `#FFFFFF`
+- Text Primary: `#1A1A2E`
+- Text Secondary: `#6B7280`
+- Border: `#E5E7EB`
+- Success: `#10B981`
+- Warning: `#F59E0B`
+- Error: `#EF4444`
+
+### Colors (Dark)
+- Primary: `#E94560`
+- Background: `#0F0F23`
+- Surface: `#1A1A2E`
+- Text Primary: `#F9FAFB`
+- Text Secondary: `#9CA3AF`
+- Border: `#374151`
+
+### Typography
+- Font Family: Inter (Google Fonts via expo-font)
+- H1: 28px/bold, H2: 24px/semibold, H3: 20px/semibold
+- Body: 16px/regular, Caption: 14px/regular, Small: 12px/regular
+
+### Spacing Scale
+- xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48
+
+### Border Radius
+- sm: 8, md: 12, lg: 16, xl: 24, full: 9999
+
+---
+
+## 📁 Project Structure
+
+```
+halaq/
+├── app/
+│   ├── _layout.tsx              # Root layout (providers)
+│   ├── index.tsx                # Entry redirect
+│   ├── (auth)/
+│   │   ├── _layout.tsx
+│   │   ├── onboarding.tsx
+│   │   ├── role-select.tsx
+│   │   ├── sign-in.tsx
+│   │   └── sign-up.tsx
+│   ├── (client)/
+│   │   ├── _layout.tsx          # Tab layout
+│   │   ├── (tabs)/
+│   │   │   ├── home.tsx
+│   │   │   ├── bookings.tsx
+│   │   │   ├── favorites.tsx
+│   │   │   ├── profile.tsx
+│   │   │   └── notifications.tsx
+│   │   ├── barber/[id].tsx
+│   │   ├── booking/
+│   │   │   ├── create.tsx
+│   │   │   ├── [id].tsx
+│   │   │   └── reschedule.tsx
+│   │   └── settings.tsx
+│   ├── (barber)/
+│   │   ├── _layout.tsx          # Tab layout
+│   │   ├── (tabs)/
+│   │   │   ├── dashboard.tsx
+│   │   │   ├── bookings.tsx
+│   │   │   ├── profile.tsx
+│   │   │   └── notifications.tsx
+│   │   ├── services/
+│   │   │   ├── index.tsx
+│   │   │   └── [id].tsx
+│   │   ├── availability.tsx
+│   │   ├── time-blocks.tsx
+│   │   ├── documents.tsx
+│   │   ├── earnings.tsx
+│   │   └── settings.tsx
+│   └── (shared)/
+│       ├── help.tsx
+│       └── support.tsx
+├── src/
+│   ├── components/
+│   │   ├── ui/                  # Design system primitives
+│   │   ├── client/              # Client-specific components
+│   │   ├── barber/              # Barber-specific components
+│   │   └── shared/              # Shared components
+│   ├── hooks/
+│   │   ├── useAuth.ts
+│   │   ├── useBookings.ts
+│   │   ├── useBarbers.ts
+│   │   ├── useNotifications.ts
+│   │   └── useTheme.ts
+│   ├── lib/
+│   │   ├── supabase.ts
+│   │   ├── queryClient.ts
+│   │   └── sentry.ts
+│   ├── stores/
+│   │   ├── authStore.ts
+│   │   └── uiStore.ts
+│   ├── types/
+│   │   ├── index.ts
+│   │   ├── database.ts
+│   │   └── navigation.ts
+│   ├── utils/
+│   │   ├── booking.ts
+│   │   ├── pricing.ts
+│   │   ├── availability.ts
+│   │   └── date.ts
+│   ├── i18n/
+│   │   ├── index.ts
+│   │   ├── en.json
+│   │   ├── fr.json
+│   │   └── ar.json
+│   └── theme/
+│       ├── index.ts
+│       ├── colors.ts
+│       ├── typography.ts
+│       └── spacing.ts
+├── supabase/
+│   ├── migrations/
+│   │   └── 001_initial_schema.sql
+│   ├── functions/
+│   │   ├── search-barbers/
+│   │   ├── create-booking/
+│   │   ├── change-booking-status/
+│   │   ├── cancel-booking/
+│   │   ├── reschedule-booking/
+│   │   ├── set-weekly-availability/
+│   │   ├── create-time-block/
+│   │   └── mark-notifications-read/
+│   └── seed.sql
+├── assets/
+│   ├── fonts/
+│   └── images/
+├── app.json
+├── tsconfig.json
+├── .env.example
+└── package.json
+```
+
+---
+
+## 🔐 Supabase Schema Summary
+
+### Key Tables & Relationships
+
+```
+profiles (1:1 auth.users)
+  └── barber_profiles (1:1 for barbers)
+       ├── barber_services (1:N)
+       ├── weekly_availability (1:N, one per weekday)
+       ├── time_blocks (1:N)
+       ├── documents (1:N)
+       └── bookings (1:N as barber)
+
+profiles
+  ├── bookings (1:N as client)
+  ├── favorites (N:M with barber_profiles)
+  ├── notifications (1:N)
+  └── device_tokens (1:N)
+
+countries (reference table)
+audit_log (append-only)
+```
+
+---
+
+## ⚡ Edge Functions
+
+| Function | Auth | Description |
+|----------|------|-------------|
+| `search-barbers` | Client | Geo + text search with filters |
+| `create-booking` | Client | Validates availability, creates booking |
+| `change-booking-status` | Barber | Confirm/complete/no-show |
+| `cancel-booking` | Both | Cancel with reason |
+| `reschedule-booking` | Client | Move to new slot |
+| `set-weekly-availability` | Barber | Upsert weekly schedule |
+| `create-time-block` | Barber | Block time range |
+| `mark-notifications-read` | Both | Batch mark read |
+
+---
+
+> **Current Status**: Starting Step 1 — Bootstrap
